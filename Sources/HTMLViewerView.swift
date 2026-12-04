@@ -58,7 +58,7 @@ struct HTMLViewerView: UIViewRepresentable {
         uiView.uiDelegate = nil
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         var parent: HTMLViewerView
         var loadedHTML: String?
         weak var webView: WKWebView?
@@ -163,7 +163,7 @@ final class DownloadHandler: NSObject, WKDownloadDelegate {
     func download(_ download: WKDownload,
                   decideDestinationUsing response: URLResponse,
                   suggestedFilename: String,
-                  completionHandler: @escaping (URL?) -> Void) {
+                  completionHandler: @escaping @MainActor @Sendable (URL?) -> Void) {
         let name = suggestedFilename.isEmpty ? "导出.bin" : suggestedFilename
         let url = AppFiles.uniqueURL(in: AppFiles.exports, name: name)
         destination = url
