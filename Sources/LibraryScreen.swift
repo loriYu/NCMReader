@@ -30,11 +30,11 @@ struct LibraryScreen: View {
                         .foregroundStyle(.secondary)
                 }
             } else {
-                ContentUnavailableView {
-                    Label("书库没有加载", systemImage: "books.vertical")
-                } description: {
-                    Text(errorMessage ?? "点右上角刷新加载书库")
-                } actions: {
+                EmptyStateView(
+                    title: "书库没有加载",
+                    systemImage: "books.vertical",
+                    message: errorMessage ?? "点右上角刷新加载书库"
+                ) {
                     Button("刷新") {
                         Task { await reload() }
                     }

@@ -68,11 +68,11 @@ struct ToolboxScreen: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("工具箱是空的", systemImage: "square.grid.2x2")
-        } description: {
-            Text("点右上角 +，从“文件”里挑一个 HTML 工具收藏进来；以后在这里点一下就能直接打开。")
-        } actions: {
+        EmptyStateView(
+            title: "工具箱是空的",
+            systemImage: "square.grid.2x2",
+            message: "点右上角 +，从“文件”里挑一个 HTML 工具收藏进来；以后在这里点一下就能直接打开。"
+        ) {
             Button("从“文件”导入") {
                 showPicker = true
             }
