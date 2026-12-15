@@ -1,6 +1,10 @@
 import Foundation
 
 struct WebDAVClient: IndexClient {
+    /// 云端书库根目录（与桌面端 ROOT 一致）。compact 索引会去掉此前缀，
+    /// 下载时这里统一补回，两种索引格式都能拼出正确的小蓝路径。
+    private static let rootDir = "小说书库"
+
     let baseURLString: String
     let username: String
     let password: String
@@ -25,7 +29,13 @@ struct WebDAVClient: IndexClient {
         }
 
         let basePath = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let segments = relativePath
+
+        var relative = relativePath
+        if !relative.hasPrefix(Self.rootDir + "/") {
+            relative = Self.rootDir + "/" + relative
+        }
+
+        let segments = relative
             .split(separator: "/", omittingEmptySubsequences: true)
             .map { String($0) }
 
