@@ -11,6 +11,7 @@ struct LibraryScreen: View {
     @State private var isLoading = false
     @State private var isSyncing = false
     @State private var showToolbox = false
+    @State private var showDownloads = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -84,6 +85,14 @@ struct LibraryScreen: View {
                     Image(systemName: "gearshape")
                 }
             }
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    showDownloads = true
+                } label: {
+                    Image(systemName: "tray.and.arrow.down")
+                }
+                .accessibilityLabel("已下载的书")
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     showToolbox = true
@@ -123,6 +132,9 @@ struct LibraryScreen: View {
         }
         .sheet(isPresented: $showToolbox) {
             ToolboxScreen()
+        }
+        .sheet(isPresented: $showDownloads) {
+            DownloadsScreen()
         }
         .alert("下载失败", isPresented: Binding(
             get: { downloader.errorMessage != nil },
