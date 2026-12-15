@@ -26,7 +26,8 @@ final class DownloadManager: ObservableObject {
         defer { isDownloading = false }
 
         do {
-            let client = ClientFactory.make(settings)
+            // 正本固定走主盘小蓝；缤纷云目前只存索引，正文还没备份过去。
+            let client = ClientFactory.downloadClient(settings)
 
             if let exists = try? await client.fileExists(at: trimmedPath), exists == false {
                 throw AppError("这本书还没有上传到云盘")

@@ -12,13 +12,13 @@ struct SetupView: View {
     var body: some View {
         Form {
             Section {
-                Picker("取盘", selection: $settings.activeSource) {
+                Picker("索引取盘", selection: $settings.activeSource) {
                     Text("小蓝 WebDAV").tag(BookSource.webdav.rawValue)
                     Text("缤纷云 S3").tag(BookSource.s3.rawValue)
                 }
                 .pickerStyle(.segmented)
             } footer: {
-                Text("选择从哪个盘拉取书库索引；两套凭据都保留在本机，可随时切换。")
+                Text("选择从哪个盘拉取书库索引；两套凭据都保留在本机，可随时切换。正文下载固定走小蓝主盘，缤纷云目前只备份索引。")
             }
 
             if settings.source == .webdav {
