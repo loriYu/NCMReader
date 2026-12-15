@@ -32,7 +32,7 @@ final class DownloadManager: ObservableObject {
                 throw AppError("这本书还没有上传到云盘")
             }
 
-            guard let request = client.request(for: trimmedPath, timeout: 180) else {
+            guard let request = client.request(for: trimmedPath, method: "GET", timeout: 180) else {
                 throw AppError("云端路径无效")
             }
 
