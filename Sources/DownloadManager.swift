@@ -26,7 +26,7 @@ final class DownloadManager: ObservableObject {
         defer { isDownloading = false }
 
         do {
-            let client = WebDAVClient(settings: settings)
+            let client = ClientFactory.make(settings)
 
             if let exists = try? await client.fileExists(at: trimmedPath), exists == false {
                 throw AppError("这本书还没有上传到云盘")

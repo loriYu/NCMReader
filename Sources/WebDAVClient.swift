@@ -1,6 +1,6 @@
 import Foundation
 
-struct WebDAVClient {
+struct WebDAVClient: IndexClient {
     let baseURLString: String
     let username: String
     let password: String

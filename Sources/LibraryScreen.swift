@@ -17,7 +17,9 @@ struct LibraryScreen: View {
             if let html {
                 LibraryWebView(
                     html: html,
-                    baseURL: URL(string: settings.baseURL),
+                    baseURL: settings.source == .s3
+                        ? URL(string: settings.s3Endpoint)
+                        : URL(string: settings.baseURL),
                     onDownload: { path in
                         Task { await downloader.download(path: path, settings: settings) }
                     }
@@ -154,7 +156,7 @@ struct LibraryScreen: View {
         }
 
         do {
-            let client = WebDAVClient(settings: settings)
+            let client = ClientFactory.make(settings)
             let fetched = try await client.fetchIndexHTML()
             html = fetched
             errorMessage = nil
