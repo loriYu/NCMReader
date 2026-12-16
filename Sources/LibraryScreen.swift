@@ -21,8 +21,8 @@ struct LibraryScreen: View {
                     baseURL: settings.source == .s3
                         ? URL(string: settings.s3Endpoint)
                         : URL(string: settings.baseURL),
-                    onDownload: { path in
-                        Task { await downloader.download(path: path, settings: settings) }
+                    onDownload: { path, disk in
+                        Task { await downloader.download(path: path, disk: disk, settings: settings) }
                     }
                 )
                 .ignoresSafeArea(edges: .bottom)

@@ -10,9 +10,14 @@ enum ClientFactory {
         return WebDAVClient(settings: settings)
     }
 
-    /// 下载正本用：固定走主盘小蓝 WebDAV。缤纷云目前只托管索引，正文还没备份过去，
-    /// 所以取正文不能跟随索引源，否则在缤纷云上 HEAD 不到正文会误报“还没上传到云盘”。
-    static func downloadClient(_ settings: AppSettings) -> IndexClient {
-        WebDAVClient(settings: settings)
+    /// 下载正本用：按索引条目带的盘标识选客户端。
+    /// - 已完结正本在缤纷云 S3（disk=="s3"）；
+    /// - 未完结/未知在小蓝 WebDAV（其余）。
+    /// 过渡期缤纷云还没批量备份正文，S3 条目暂时 HEAD 不到属正常，待迁完即生效。
+    static func downloadClient(_ settings: AppSettings, disk: String) -> IndexClient {
+        if disk == "s3" {
+            return S3Client(settings: settings)
+        }
+        return WebDAVClient(settings: settings)
     }
 }

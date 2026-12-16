@@ -12,7 +12,7 @@ final class DownloadManager: ObservableObject {
     @Published var errorMessage: String?
 
     @MainActor
-    func download(path: String, settings: AppSettings) async {
+    func download(path: String, disk: String, settings: AppSettings) async {
         guard !isDownloading else { return }
 
         let trimmedPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -20,14 +20,15 @@ final class DownloadManager: ObservableObject {
             errorMessage = "这本书没有云端路径"
             return
         }
+        let diskKind = disk == "s3" ? "s3" : "webdav"
 
         isDownloading = true
         errorMessage = nil
         defer { isDownloading = false }
 
         do {
-            // 正本固定走主盘小蓝；缤纷云目前只存索引，正文还没备份过去。
-            let client = ClientFactory.downloadClient(settings)
+            // 按条目盘标识取正文：已完结→缤纷云 S3，未完结/未知→小蓝 WebDAV。
+            let client = ClientFactory.downloadClient(settings, disk: diskKind)
 
             if let exists = try? await client.fileExists(at: trimmedPath), exists == false {
                 throw AppError("这本书还没有上传到云盘")

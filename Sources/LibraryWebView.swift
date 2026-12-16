@@ -5,7 +5,7 @@ import WebKit
 struct LibraryWebView: UIViewRepresentable {
     let html: String
     let baseURL: URL?
-    let onDownload: (String) -> Void
+    let onDownload: (String, String) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -110,7 +110,8 @@ struct LibraryWebView: UIViewRepresentable {
                   let path = body["path"] as? String else {
                 return
             }
-            parent.onDownload(path)
+            let disk = (body["disk"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "webdav"
+            parent.onDownload(path, disk == "s3" ? "s3" : "webdav")
         }
     }
 
@@ -132,9 +133,14 @@ struct LibraryWebView: UIViewRepresentable {
         event.preventDefault();
         event.stopPropagation();
 
-        var row = link.closest('tr');
-        var pathNode = row ? row.querySelector('.path') : null;
-        var path = pathNode ? pathNode.textContent.trim() : '';
+        var path = (link.getAttribute('data-path') || '').trim();
+        var disk = (link.getAttribute('data-d') || 'webdav').trim() || 'webdav';
+
+        if (!path || path === '—') {
+          var row = link.closest('tr');
+          var pathNode = row ? row.querySelector('.path') : null;
+          path = pathNode ? pathNode.textContent.trim() : '';
+        }
 
         if (!path || path === '—') {
           var href = link.getAttribute('href') || '';
@@ -146,7 +152,7 @@ struct LibraryWebView: UIViewRepresentable {
         }
 
         if (path && path !== '—') {
-          window.webkit.messageHandlers.download.postMessage({ path: path });
+          window.webkit.messageHandlers.download.postMessage({ path: path, disk: disk });
         }
       }, true);
     })();
